@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yemek Planım</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --card2: #F2F2F7;
+    --text: #1C1C1E;
+    --text2: #3C3C43;
+    --text3: #8E8E93;
+    --sep: rgba(60,60,67,0.12);
+    --blue: #007AFF;
+    --blue-bg: #EBF3FF;
+    --green: #34C759;
+    --green-bg: #E8F9ED;
+    --orange: #FF9500;
+    --orange-bg: #FFF3E0;
+    --teal: #5AC8FA;
+    --teal-bg: #EBF8FF;
+    --purple: #AF52DE;
+    --purple-bg: #F5EEFF;
+    --red: #FF3B30;
+    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1C1C1E;
+      --card: #2C2C2E;
+      --card2: #3A3A3C;
+      --text: #FFFFFF;
+      --text2: #EBEBF5;
+      --text3: #8E8E93;
+      --sep: rgba(255,255,255,0.1);
+      --blue-bg: #1A2E4A;
+      --green-bg: #1A3A26;
+      --orange-bg: #3A2800;
+      --teal-bg: #1A3040;
+      --purple-bg: #2A1A40;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); font-family: var(--font); color: var(--text); }
+  body { overflow-x: hidden; }
+
+  /* Header */
+  .header {
+    background: rgba(242,242,247,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: calc(var(--safe-top) + 16px) 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 0.5px solid var(--sep);
+  }
+  @media (prefers-color-scheme: dark) {
+    .header { background: rgba(28,28,30,0.85); }
+  }
+  .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
+  .header-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+  /* Day Scroll */
+  .day-scroll { display: flex; gap: 8px; padding: 12px 20px; overflow-x: auto; scrollbar-width: none; }
+  .day-scroll::-webkit-scrollbar { display: none; }
+  .day-chip {
+    flex: 0 0 auto; padding: 7px 16px;
+    border-radius: 20px; border: none;
+    background: var(--card); color: var(--text3);
+    font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: var(--font);
+    transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .day-chip.active {
+    background: var(--blue); color: #fff;
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(0,122,255,0.3);
+  }
+
+  /* Main */
+  .main { padding: 0 16px 40px; }
+
+  /* Section */
+  .section-label {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 20px 4px 8px;
+  }
+
+  /* Meal Card */
+  .meal-card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .meal-head {
+    display: flex; align-items: center;
+    padding: 14px 16px; gap: 12px;
+  }
+  .meal-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex: 0 0 auto;
+  }
+  .meal-info { flex: 1; min-width: 0; }
+  .meal-name { font-size: 16px; font-weight: 600; color: var(--text); }
+  .meal-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+  .fixed-badge {
+    font-size: 11px; font-weight: 600; padding: 4px 9px;
+    border-radius: 20px; background: var(--green-bg); color: var(--green);
+    flex: 0 0 auto;
+  }
+
+  /* Ingredients */
+  .ingredients-section { padding: 0 16px 12px; border-top: 0.5px solid var(--sep); }
+  .ing-title { font-size: 12px; font-weight: 600; color: var(--text3); letter-spacing: 0.04em; text-transform: uppercase; padding: 10px 0 6px; }
+  .ing-list { display: flex; flex-direction: column; gap: 6px; }
+  .ing-item { display: flex; align-items: flex-start; gap: 10px; }
+  .ing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); margin-top: 5px; flex: 0 0 auto; }
+  .ing-text { font-size: 14px; color: var(--text2); line-height: 1.4; }
+  .ing-note { font-size: 12px; color: var(--text3); padding: 6px 0 0 16px; }
+
+  /* Macros */
+  .macros-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 0.5px solid var(--sep);
+  }
+  .macro-cell { padding: 10px 8px; text-align: center; border-right: 0.5px solid var(--sep); }
+  .macro-cell:last-child { border-right: none; }
+  .macro-val { font-size: 15px; font-weight: 600; color: var(--text); }
+  .macro-lbl { font-size: 10px; color: var(--text3); margin-top: 2px; letter-spacing: 0.02em; }
+
+  /* Evening picker */
+  .picker-card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .picker-head {
+    display: flex; align-items: center;
+    padding: 14px 16px; gap: 12px;
+    border-bottom: 0.5px solid var(--sep);
+  }
+  .picker-head-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--orange-bg); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .picker-head-text { flex: 1; }
+  .picker-head-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .picker-head-sub { font-size: 13px; color: var(--text3); margin-top: 1px; }
+  .dinner-opt {
+    display: flex; align-items: center;
+    padding: 13px 16px; gap: 14px;
+    border-bottom: 0.5px solid var(--sep);
+    cursor: pointer;
+    transition: background 0.15s;
+    -webkit-user-select: none; user-select: none;
+  }
+  .dinner-opt:last-child { border-bottom: none; }
+  .dinner-opt:active { background: var(--card2); }
+  .dinner-opt.selected { background: var(--blue-bg); }
+  .opt-radio {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1.5px solid var(--sep);
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto; transition: all 0.2s;
+  }
+  .dinner-opt.selected .opt-radio { background: var(--blue); border-color: var(--blue); }
+  .opt-radio-inner { width: 8px; height: 8px; border-radius: 50%; background: #fff; display: none; }
+  .dinner-opt.selected .opt-radio-inner { display: block; }
+  .opt-body { flex: 1; min-width: 0; }
+  .opt-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .opt-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .opt-kcal { font-size: 13px; font-weight: 600; color: var(--orange); white-space: nowrap; }
+  .opt-chevron { color: var(--text3); font-size: 14px; }
+
+  /* Cooking Instructions */
+  .cooking-panel {
+    background: var(--card2);
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .cooking-panel.open { max-height: 1200px; }
+  .cooking-inner { padding: 14px 16px 16px; }
+  .cooking-title { font-size: 12px; font-weight: 700; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+  .step-list { display: flex; flex-direction: column; gap: 10px; }
+  .step-item { display: flex; gap: 12px; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--blue); color: #fff;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto; margin-top: 1px;
+  }
+  .step-text { font-size: 14px; color: var(--text2); line-height: 1.5; padding-top: 3px; }
+  .cook-macros { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-top: 14px; }
+  .cook-macro { background: var(--card); border-radius: 10px; padding: 8px 6px; text-align: center; }
+  .cook-macro-val { font-size: 14px; font-weight: 600; color: var(--text); }
+  .cook-macro-lbl { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .cook-ing-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .cook-ing { display: flex; align-items: baseline; gap: 8px; }
+  .cook-ing-amt { font-size: 13px; font-weight: 600; color: var(--blue); min-width: 55px; }
+  .cook-ing-name { font-size: 13px; color: var(--text2); }
+
+  /* Totals */
+  .totals-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-bottom: 10px; }
+  .total-tile {
+    background: var(--card); border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .total-val { font-size: 22px; font-weight: 700; }
+  .total-lbl { font-size: 12px; color: var(--text3); margin-top: 3px; }
+  .total-hint { font-size: 11px; color: var(--text3); text-align: center; padding-top: 4px; padding-bottom: 8px; }
+
+  /* Bottom safe area */
+  .bottom-pad { height: calc(var(--safe-bottom) + 16px); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">Günlük Plan</div>
+  <div class="header-sub" id="todayDate"></div>
+</div>
+
+<div class="day-scroll" id="dayScroll"></div>
+
+<div class="main">
+
+  <div class="section-label">Sabah · Sabit</div>
+  <div class="meal-card">
+    <div class="meal-head">
+      <div class="meal-icon" style="background:#FFF3E0">🥣</div>
+      <div class="meal-info">
+        <div class="meal-name">Kahvaltı</div>
+        <div class="meal-sub">Yumurta & Quark</div>
+      </div>
+      <span class="fixed-badge">Sabit</span>
+    </div>
+    <div class="ingredients-section">
+      <div class="ing-title">Malzemeler</div>
+      <div class="ing-list">
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">2 tam yumurta — çırpılmış, yapışmaz tavada pişir</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">200 g Magerstufe Quark</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">1 domates — dilimlenmiş, yanında</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">Taze nane veya maydanoz (isteğe göre)</div></div>
+      </div>
+    </div>
+    <div class="macros-row">
+      <div class="macro-cell"><div class="macro-val" style="color:#FF9500">~300</div><div class="macro-lbl">kcal</div></div>
+      <div class="macro-cell"><div class="macro-val" style="color:#007AFF">~36g</div><div class="macro-lbl">protein</div></div>
+      <div class="macro-cell"><div class="macro-val">~8g</div><div class="macro-lbl">karb</div></div>
+      <div class="macro-cell"><div class="macro-val">~13g</div><div class="macro-lbl">yağ</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Öğle · Sabit</div>
+  <div class="meal-card">
+    <div class="meal-head">
+      <div class="meal-icon" style="background:#EBF8FF">🍽️</div>
+      <div class="meal-info">
+        <div class="meal-name">Tavuk + Salata</div>
+        <div class="meal-sub">Izgara göğüs, büyük kap</div>
+      </div>
+      <span class="fixed-badge">Sabit</span>
+    </div>
+    <div class="ingredients-section">
+      <div class="ing-title">Malzemeler (1 porsiyon)</div>
+      <div class="ing-list">
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">120 g pişmiş tavuk göğsü — ızgara veya airfry, tuzsuz</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">2 mini Romaine marul yaprağı</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">1 domates — küp doğranmış</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">100 g az yağlı beyaz peynir (Fetakäse light)</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">4 orta havuç — rendelenmiş veya julyen</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">1 büyük salatalık — ortadan kesilmiş, içi çıkarılmış, halka</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">10 g chia tohumu + 10 g susam + 10 g keten tohumu</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">Limon suyu, sirke — sos yerine</div></div>
+      </div>
+      <div class="ing-note">Salata 4–5 porsiyonluk hazırlanır, her gün 1 porsiyon alınır. Tohumlar lif ve sağlıklı yağ kaynağı.</div>
+    </div>
+    <div class="macros-row">
+      <div class="macro-cell"><div class="macro-val" style="color:#FF9500">~390</div><div class="macro-lbl">kcal</div></div>
+      <div class="macro-cell"><div class="macro-val" style="color:#007AFF">~48g</div><div class="macro-lbl">protein</div></div>
+      <div class="macro-cell"><div class="macro-val">~20g</div><div class="macro-lbl">karb</div></div>
+      <div class="macro-cell"><div class="macro-val">~13g</div><div class="macro-lbl">yağ</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Ara Öğün · Sabit</div>
+  <div class="meal-card">
+    <div class="meal-head">
+      <div class="meal-icon" style="background:#EBF8FF">🥛</div>
+      <div class="meal-info">
+        <div class="meal-name">Whey + Süt</div>
+        <div class="meal-sub">Protein shake</div>
+      </div>
+      <span class="fixed-badge">Sabit</span>
+    </div>
+    <div class="ingredients-section">
+      <div class="ing-title">Malzemeler</div>
+      <div class="ing-list">
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">1 ölçek whey protein (~30 g)</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">200 ml süt (1,5% yağlı)</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">1 muz veya elma — yanında (isteğe göre)</div></div>
+      </div>
+    </div>
+    <div class="macros-row">
+      <div class="macro-cell"><div class="macro-val" style="color:#FF9500">~220</div><div class="macro-lbl">kcal</div></div>
+      <div class="macro-cell"><div class="macro-val" style="color:#007AFF">~33g</div><div class="macro-lbl">protein</div></div>
+      <div class="macro-cell"><div class="macro-val">~14g</div><div class="macro-lbl">karb</div></div>
+      <div class="macro-cell"><div class="macro-val">~4g</div><div class="macro-lbl">yağ</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Akşam · Günlük Seçim</div>
+  <div class="picker-card">
+    <div class="picker-head">
+      <div class="picker-head-icon">🍴</div>
+      <div class="picker-head-text">
+        <div class="picker-head-title">Akşam Yemeği</div>
+        <div class="picker-head-sub">Bir tarif seç — adımlar açılır</div>
+      </div>
+    </div>
+    <div id="dinnerList"></div>
+  </div>
+
+  <div class="section-label">Gece · Sabit</div>
+  <div class="meal-card">
+    <div class="meal-head">
+      <div class="meal-icon" style="background:#F5EEFF">🌙</div>
+      <div class="meal-info">
+        <div class="meal-name">Gece Atıştırması</div>
+        <div class="meal-sub">Yavaş protein</div>
+      </div>
+      <span class="fixed-badge">Sabit</span>
+    </div>
+    <div class="ingredients-section">
+      <div class="ing-title">Malzemeler</div>
+      <div class="ing-list">
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">100 g Magerstufe Quark</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">Tarçın veya vanilya — tatlandırmak için</div></div>
+        <div class="ing-item"><div class="ing-dot"></div><div class="ing-text">5–6 çilek veya yarım elma — yanında</div></div>
+      </div>
+    </div>
+    <div class="macros-row">
+      <div class="macro-cell"><div class="macro-val" style="color:#FF9500">~60</div><div class="macro-lbl">kcal</div></div>
+      <div class="macro-cell"><div class="macro-val" style="color:#007AFF">~11g</div><div class="macro-lbl">protein</div></div>
+      <div class="macro-cell"><div class="macro-val">~3g</div><div class="macro-lbl">karb</div></div>
+      <div class="macro-cell"><div class="macro-val">~0g</div><div class="macro-lbl">yağ</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Günlük Toplam</div>
+  <div class="totals-grid">
+    <div class="total-tile"><div class="total-val" id="tKcal" style="color:#FF9500">—</div><div class="total-lbl">Kalori (kcal)</div></div>
+    <div class="total-tile"><div class="total-val" id="tPro" style="color:#007AFF">—</div><div class="total-lbl">Protein</div></div>
+    <div class="total-tile"><div class="total-val" id="tKarb">—</div><div class="total-lbl">Karbonhidrat</div></div>
+    <div class="total-tile"><div class="total-val" id="tYag">—</div><div class="total-lbl">Yağ</div></div>
+  </div>
+  <div class="total-hint" id="tHint">Akşam yemeği seçince toplam görünür</div>
+
+  <div class="bottom-pad"></div>
+</div>
+
+<script>
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const DINNERS = [
+  {
+    id:0, name:"Salmon + Rice", sub:"Baked salmon, steamed rice", kcal:370, pro:36, karb:32, yag:10,
+    emoji:"🐟",
+    ingredients:[
+      {amt:"150 g", name:"salmon fillet"},
+      {amt:"80 g", name:"rice, dry (→ ~200 g cooked)"},
+      {amt:"1 tbsp", name:"lemon juice"},
+      {amt:"1 tsp", name:"dried dill or fresh"},
+      {amt:"1", name:"tomato — sliced, on the side"},
+      {amt:"handful", name:"baby spinach — on the side"},
+      {amt:"pinch", name:"minimal salt, black pepper"}
+    ],
+    steps:[
+      "Preheat oven to 200°C (or use airfryer at 190°C). Rinse salmon under cold water and pat dry.",
+      "Place salmon on parchment paper. Squeeze lemon juice over it, scatter dill on top. No oil needed.",
+      "Bake 14–16 min until fish flakes easily with a fork. Airfryer: 12 min.",
+      "Meanwhile cook rice: 80 g dry rice + 160 ml water, bring to boil, cover, low heat 12 min. Let steam 5 min off heat.",
+      "Slice tomato and arrange spinach on plate. Season with a drop of lemon, no dressing.",
+      "Plate salmon beside rice and salad. Done."
+    ]
+  },
+  {
+    id:1, name:"Buckwheat + Beef", sub:"Grilled beef, buchweizen, onion", kcal:395, pro:39, karb:34, yag:13,
+    emoji:"🥩",
+    ingredients:[
+      {amt:"130 g", name:"beef steak or strips (Rindfleisch)"},
+      {amt:"80 g", name:"buckwheat (Buchweizen), dry"},
+      {amt:"1", name:"medium onion — sliced thin"},
+      {amt:"2 cloves", name:"garlic — crushed"},
+      {amt:"1", name:"tomato — halved, grilled alongside"},
+      {amt:"1 tsp", name:"thyme or rosemary"},
+      {amt:"pinch", name:"minimal salt, pepper"}
+    ],
+    steps:[
+      "Cook buckwheat: 80 g + 180 ml water, boil, then low heat covered 12–14 min. Set aside.",
+      "Score the beef lightly. Season with thyme and pepper, minimal salt.",
+      "Grill on preheated grill pan or airfryer 190°C — 6 min each side for medium. Don't press down.",
+      "While beef rests (5 min), sauté onion and garlic in a dry non-stick pan 4–5 min until golden.",
+      "Place tomato halves in airfryer or grill pan last 5 min — they get soft and sweet, no oil needed.",
+      "Slice beef, serve on buckwheat, top with onion. Tomato on the side."
+    ]
+  },
+  {
+    id:2, name:"Pasta + Chicken", sub:"Whole wheat pasta, tomato sauce", kcal:405, pro:41, karb:40, yag:8,
+    emoji:"🍝",
+    ingredients:[
+      {amt:"120 g", name:"chicken breast, cooked — sliced"},
+      {amt:"80 g", name:"whole wheat pasta, dry"},
+      {amt:"2 cloves", name:"garlic — minced"},
+      {amt:"200 g", name:"canned tomatoes (no added salt)"},
+      {amt:"handful", name:"fresh basil or dried"},
+      {amt:"1", name:"bell pepper — diced (adds sweetness + fiber)"},
+      {amt:"pinch", name:"oregano, minimal salt"}
+    ],
+    steps:[
+      "Cook pasta in boiling water per package (usually 9–11 min). No salt needed.",
+      "In a non-stick pan: dry-toast garlic 1 min, add diced bell pepper, cook 3 min.",
+      "Add canned tomatoes, oregano, basil. Simmer 8–10 min until thickened.",
+      "Slice pre-cooked chicken breast, warm in sauce for 2 min.",
+      "Drain pasta, combine with sauce. Stir well.",
+      "Plate and top with fresh basil. Pepper to taste."
+    ]
+  },
+  {
+    id:3, name:"Green Lentils + Beef", sub:"Grüne Linsen, beef mince", kcal:360, pro:36, karb:28, yag:10,
+    emoji:"🫘",
+    ingredients:[
+      {amt:"60 g", name:"green lentils (Grüne Linsen), dry"},
+      {amt:"100 g", name:"lean beef mince (Rinderhackfleisch)"},
+      {amt:"1", name:"medium onion — diced"},
+      {amt:"2", name:"medium carrots — diced"},
+      {amt:"1", name:"tomato — diced"},
+      {amt:"2 cloves", name:"garlic"},
+      {amt:"1 tsp", name:"cumin + paprika"},
+      {amt:"handful", name:"fresh parsley to finish"}
+    ],
+    steps:[
+      "Soak lentils 15 min if possible. Rinse well. Cook in 200 ml water 18–20 min until tender.",
+      "Dry-cook beef mince in non-stick pan over medium-high heat, breaking apart. No oil — fat from meat is enough.",
+      "Once mince is browned, add garlic, onion, carrot. Cook 5 min.",
+      "Add tomato, cumin, paprika. Stir and cook 3 more min.",
+      "Mix in drained lentils. Let everything simmer together 5 min.",
+      "Finish with fresh parsley. Serve hot."
+    ]
+  },
+  {
+    id:4, name:"Beluga Lentils + Salmon", sub:"Beluga Linsen, grilled salmon", kcal:385, pro:41, karb:22, yag:14,
+    emoji:"🫙",
+    ingredients:[
+      {amt:"80 g", name:"beluga lentils (Beluga Linsen), dry"},
+      {amt:"150 g", name:"salmon fillet"},
+      {amt:"1", name:"shallot — minced"},
+      {amt:"1 tbsp", name:"apple cider vinegar"},
+      {amt:"1", name:"tomato — chopped"},
+      {amt:"handful", name:"arugula or baby spinach"},
+      {amt:"1 tsp", name:"Dijon mustard (optional)"},
+      {amt:"1", name:"lemon — juice only"}
+    ],
+    steps:[
+      "Cook beluga lentils in 250 ml water, 20–22 min. They hold shape — that's correct.",
+      "While lentils cook, grill salmon in airfryer 190°C 12 min or oven 200°C 15 min. No oil.",
+      "Drain lentils, mix while warm with shallot, vinegar, mustard, tomato, lemon juice.",
+      "Arrange arugula on plate, spoon lentils on top.",
+      "Place salmon fillet on top of lentils.",
+      "Squeeze extra lemon over everything. Serve immediately."
+    ]
+  },
+  {
+    id:5, name:"Potatoes + Beef", sub:"Oven potatoes, grilled Rindfleisch", kcal:385, pro:35, karb:36, yag:11,
+    emoji:"🥔",
+    ingredients:[
+      {amt:"130 g", name:"beef steak (Rindfleisch)"},
+      {amt:"220 g", name:"potatoes — sliced into wedges"},
+      {amt:"1", name:"medium onion — quartered"},
+      {amt:"1 tsp", name:"rosemary + paprika"},
+      {amt:"1", name:"tomato — halved"},
+      {amt:"handful", name:"arugula — on the side"},
+      {amt:"pinch", name:"minimal salt, pepper"}
+    ],
+    steps:[
+      "Preheat oven to 200°C. Slice potatoes into even wedges, no oil — place on parchment.",
+      "Dust potatoes with paprika, rosemary, minimal salt. Bake 25–30 min, flip halfway.",
+      "Season beef with pepper and rosemary. Grill on hot grill pan 5–7 min each side.",
+      "Add tomato halves and onion to grill last 5 min — they caramelize beautifully.",
+      "Rest beef 5 min before slicing — keeps it juicy.",
+      "Serve sliced beef on potatoes with grilled tomato and fresh arugula."
+    ]
+  },
+  {
+    id:6, name:"Buckwheat + Salmon", sub:"Buchweizen, baked salmon, dill", kcal:375, pro:37, karb:28, yag:13,
+    emoji:"🐟",
+    ingredients:[
+      {amt:"150 g", name:"salmon fillet"},
+      {amt:"70 g", name:"buckwheat (Buchweizen), dry"},
+      {amt:"1 tbsp", name:"lemon juice"},
+      {amt:"1 tsp", name:"fresh or dried dill"},
+      {amt:"1", name:"tomato — sliced"},
+      {amt:"handful", name:"baby spinach or corn salad (Feldsalat)"},
+      {amt:"pinch", name:"pepper, minimal salt"}
+    ],
+    steps:[
+      "Cook buckwheat: 70 g + 150 ml water, boil then low heat covered 13 min. Let rest.",
+      "Airfryer or oven: salmon at 190°C for 12–14 min. Lemon juice and dill on top before cooking.",
+      "Wash and plate spinach or Feldsalat. Add sliced tomato beside it.",
+      "Fluff buckwheat with fork, plate alongside greens.",
+      "Place salmon on top of buckwheat. Squeeze more lemon if desired.",
+      "No dressing needed — lemon from salmon drips onto salad naturally."
+    ]
+  },
+  {
+    id:7, name:"Rice + Beef", sub:"Steamed rice, grilled Rindfleisch", kcal:382, pro:39, karb:31, yag:12,
+    emoji:"🍚",
+    ingredients:[
+      {amt:"130 g", name:"beef steak or strips"},
+      {amt:"80 g", name:"rice, dry"},
+      {amt:"1", name:"medium onion — thin rings"},
+      {amt:"2 cloves", name:"garlic — crushed"},
+      {amt:"1", name:"tomato — sliced, raw on side"},
+      {amt:"1 tsp", name:"thyme or mixed herbs"},
+      {amt:"pinch", name:"minimal salt, pepper"}
+    ],
+    steps:[
+      "Cook rice: 80 g + 160 ml water, boil, cover, low heat 12 min. Don't lift lid. Steam 5 min.",
+      "Season beef with thyme and pepper. Grill pan or airfryer 190°C, 6 min each side.",
+      "Dry-cook onion rings in non-stick pan until slightly golden, 5–6 min.",
+      "Add garlic last minute of onion cooking — burns fast, watch it.",
+      "Rest beef 4 min, then slice thin against the grain.",
+      "Plate rice, top with beef and caramelized onion. Raw tomato slices alongside."
+    ]
+  },
+  {
+    id:8, name:"Pasta + Beef Mince", sub:"Whole wheat pasta, Rinderhackfleisch", kcal:415, pro:39, karb:42, yag:11,
+    emoji:"🍝",
+    ingredients:[
+      {amt:"80 g", name:"whole wheat pasta, dry"},
+      {amt:"100 g", name:"lean beef mince (Rinderhackfleisch)"},
+      {amt:"200 g", name:"canned tomatoes"},
+      {amt:"2 cloves", name:"garlic"},
+      {amt:"1", name:"bell pepper — diced"},
+      {amt:"1 tsp", name:"oregano + basil"},
+      {amt:"handful", name:"fresh basil to serve"},
+      {amt:"pinch", name:"chili flakes (optional)"}
+    ],
+    steps:[
+      "Boil pasta per package, no salt needed with whole wheat.",
+      "Cook beef mince in dry pan over high heat — own fat is enough. Break apart well.",
+      "Once browned, add garlic and bell pepper. Cook 3–4 min.",
+      "Add tomatoes, oregano, basil, chili. Simmer 10 min until sauce thickens.",
+      "Drain pasta (keep 2 tbsp pasta water), add to sauce with pasta water. Toss.",
+      "Plate, finish with fresh basil."
+    ]
+  },
+  {
+    id:9, name:"Potatoes + Salmon", sub:"Oven potatoes, grilled salmon", kcal:372, pro:35, karb:29, yag:14,
+    emoji:"🥔",
+    ingredients:[
+      {amt:"150 g", name:"salmon fillet"},
+      {amt:"200 g", name:"potatoes — thin rounds"},
+      {amt:"1 tsp", name:"paprika + rosemary"},
+      {amt:"1", name:"lemon — halved"},
+      {amt:"1", name:"tomato — cherry or regular, halved"},
+      {amt:"handful", name:"arugula or Feldsalat"},
+      {amt:"pinch", name:"dill, minimal salt, pepper"}
+    ],
+    steps:[
+      "Slice potatoes thinly (5mm). Lay on parchment, season with paprika and rosemary. Oven 200°C, 25 min.",
+      "Place salmon on separate tray or airfryer. Lemon slices on top. 190°C, 13 min.",
+      "Halved tomatoes go in oven last 10 min alongside potatoes.",
+      "Plate arugula as base, lay roasted potatoes over it.",
+      "Place salmon on top. Roasted tomatoes alongside.",
+      "Squeeze remaining lemon half over everything."
+    ]
+  },
+  {
+    id:10, name:"Green Lentils + Chicken", sub:"Grüne Linsen, airfry chicken", kcal:348, pro:43, karb:26, yag:7,
+    emoji:"🫘",
+    ingredients:[
+      {amt:"90 g", name:"green lentils (Grüne Linsen), dry"},
+      {amt:"120 g", name:"chicken breast"},
+      {amt:"1", name:"medium onion — diced"},
+      {amt:"1 tsp", name:"cumin + turmeric"},
+      {amt:"1", name:"tomato — diced"},
+      {amt:"handful", name:"fresh parsley or coriander"},
+      {amt:"1 tbsp", name:"lemon juice"},
+      {amt:"pinch", name:"pepper, minimal salt"}
+    ],
+    steps:[
+      "Cook lentils in 280 ml water, 18–20 min until just tender. Don't overcook — they should hold shape.",
+      "Season chicken breast with cumin, turmeric, pepper. Airfryer 185°C, 15–17 min.",
+      "Dry-sauté onion 5 min, add tomato, cook 3 min more.",
+      "Mix onion-tomato into drained lentils. Add lemon juice. Stir well.",
+      "Let chicken rest 3 min, then slice diagonally.",
+      "Plate lentils, top with chicken slices, garnish with parsley."
+    ]
+  }
+];
+
+const BASE = {kcal:970, pro:128, karb:42, yag:30};
+let selectedDinner = null;
+
+function initDays() {
+  const scroll = document.getElementById('dayScroll');
+  const today = new Date().getDay();
+  DAYS_SHORT.forEach((d, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'day-chip' + (i === today ? ' active' : '');
+    btn.textContent = d;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.day-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+    scroll.appendChild(btn);
+  });
+  const now = new Date();
+  document.getElementById('todayDate').textContent = now.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
+}
+
+function renderDinners() {
+  const list = document.getElementById('dinnerList');
+  list.innerHTML = '';
+  DINNERS.forEach(d => {
+    const isSelected = selectedDinner === d.id;
+
+    const opt = document.createElement('div');
+    opt.className = 'dinner-opt' + (isSelected ? ' selected' : '');
+
+    opt.innerHTML = `
+      <div class="opt-radio"><div class="opt-radio-inner"></div></div>
+      <div class="opt-body">
+        <div class="opt-name">${d.emoji} ${d.name}</div>
+        <div class="opt-sub">${d.sub}</div>
+      </div>
+      <div class="opt-kcal">${d.kcal} kcal</div>
+    `;
+
+    const panel = document.createElement('div');
+    panel.className = 'cooking-panel' + (isSelected ? ' open' : '');
+
+    // Build ingredients + steps
+    const ingHTML = d.ingredients.map(i =>
+      `<div class="cook-ing"><span class="cook-ing-amt">${i.amt}</span><span class="cook-ing-name">${i.name}</span></div>`
+    ).join('');
+
+    const stepsHTML = d.steps.map((s, idx) =>
+      `<div class="step-item"><div class="step-num">${idx+1}</div><div class="step-text">${s}</div></div>`
+    ).join('');
+
+    panel.innerHTML = `
+      <div class="cooking-inner">
+        <div class="cooking-title">Malzemeler</div>
+        <div class="cook-ing-list">${ingHTML}</div>
+        <div class="cooking-title">Nasıl Yapılır</div>
+        <div class="step-list">${stepsHTML}</div>
+        <div class="cook-macros">
+          <div class="cook-macro"><div class="cook-macro-val" style="color:#FF9500">${d.kcal}</div><div class="cook-macro-lbl">kcal</div></div>
+          <div class="cook-macro"><div class="cook-macro-val" style="color:#007AFF">${d.pro}g</div><div class="cook-macro-lbl">protein</div></div>
+          <div class="cook-macro"><div class="cook-macro-val">${d.karb}g</div><div class="cook-macro-lbl">karb</div></div>
+          <div class="cook-macro"><div class="cook-macro-val">${d.yag}g</div><div class="cook-macro-lbl">yağ</div></div>
+        </div>
+      </div>
+    `;
+
+    opt.addEventListener('click', () => {
+      selectedDinner = isSelected ? null : d.id;
+      renderDinners();
+      updateTotals();
+    });
+
+    list.appendChild(opt);
+    list.appendChild(panel);
+  });
+}
+
+function updateTotals() {
+  const d = selectedDinner !== null ? DINNERS.find(x => x.id === selectedDinner) : null;
+  if (!d) {
+    ['tKcal','tPro','tKarb','tYag'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('tHint').textContent = 'Akşam yemeği seçince toplam görünür';
+    return;
+  }
+  document.getElementById('tKcal').textContent = '~' + (BASE.kcal + d.kcal);
+  document.getElementById('tPro').textContent = '~' + (BASE.pro + d.pro) + ' g';
+  document.getElementById('tKarb').textContent = '~' + (BASE.karb + d.karb) + ' g';
+  document.getElementById('tYag').textContent = '~' + (BASE.yag + d.yag) + ' g';
+  document.getElementById('tHint').textContent = 'Tahmini değerler · ' + d.name + ' dahil';
+}
+
+initDays();
+renderDinners();
+</script>
+</body>
+</html>
